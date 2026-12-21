@@ -107,13 +107,13 @@ struct WodLogView: View {
     }
 
     private var importButton: some View {
-        NoopButton("Import from text", systemImage: "doc.text.viewfinder", kind: .secondary, fullWidth: true) {
+        NoopButton("Import from a photo or text", systemImage: "camera.viewfinder", kind: .secondary, fullWidth: true) {
             showImport = true
         }
     }
 
     private var importHint: some View {
-        Text("Get the WOD as a photo? Have any AI turn it into text, then paste it here — movements, RX and your loads fill in automatically.")
+        Text("Got the WOD as a photo or a screenshot? Import it: NOOP reads the movements, reps and loads on your iPhone. You can also paste or type the text.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)

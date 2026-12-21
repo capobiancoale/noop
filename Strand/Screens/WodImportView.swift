@@ -1,19 +1,22 @@
 #if os(iOS)
 import SwiftUI
 import UIKit
+import PhotosUI
 import UniformTypeIdentifiers
 import WhoopStore
 import StrandImport
 
-// MARK: - WOD import (paste text → structured WODs)
+// MARK: - WOD import (photo or text → structured WODs)
 //
-// The low-friction path for logging WODs: the athlete gets the workout as a PHOTO, hands the photo to
-// any capable AI with the prompt from `WodTextImport.aiPrompt` ("Copy AI prompt"), pastes the AI's
-// reply here, checks the preview and saves — one or many WODs, with movements, the prescribed (RX) and
-// actually-lifted loads all filled in. No field-by-field typing. The text is read as it is typed or
-// pasted, so the preview and Save follow the box with no extra tap (an Analyze button under the box
-// sat behind the keyboard, and Save stayed off until it was tapped). Parsing is the pure
-// `WodTextImport` in WhoopStore; this screen is just the paste box, preview and save.
+// The low-friction path for logging WODs. The athlete gets the workout as a PHOTO or a screenshot (the
+// box's app, a whiteboard, a chat): they scan it with the camera, pick it from Photos or paste it, and NOOP
+// reads it on the phone, free and offline: Vision's text recognizer (`WodPhotoOCR`) and the workout
+// reader (`WodPhotoText`) turn it into the labelled text format, which lands in the box below. The same
+// box takes pasted or typed text, and an external AI's reply to `WodTextImport.aiPrompt` ("Copy AI
+// prompt") still works. The text is read as it is typed or pasted, so the preview and Save follow the box
+// with no extra tap (an Analyze button under the box sat behind the keyboard, and Save stayed off until it
+// was tapped). Parsing is the pure `WodTextImport` in WhoopStore; this screen is the photo buttons, the
+// box, the preview and save.
 
 struct WodImportView: View {
     @EnvironmentObject private var repo: Repository
@@ -33,10 +36,17 @@ struct WodImportView: View {
     /// Import rows that match a WOD already in the log anyway (off: they are skipped).
     @State private var importDuplicates = false
     @FocusState private var editorFocused: Bool
+    /// Photos picked from the library, read as soon as they are chosen.
+    @State private var photoItems: [PhotosPickerItem] = []
+    /// True while the text of a photo is being read.
+    @State private var readingPhoto = false
+    @State private var photoNote: String?
 
     var body: some View {
         NavigationStack {
             Form {
+                photoSection
+
                 Section {
                     TextEditor(text: $text)
                         .frame(minHeight: 150)
@@ -117,6 +127,100 @@ struct WodImportView: View {
                 guard !Task.isCancelled else { return }
                 analyze()
             }
+        }
+    }
+
+    // MARK: From a photo
+
+    private var photoSection: some View {
+        Section {
+            if DocumentScanner.isSupported {
+                Button { scanWithCamera() } label: {
+                    Label("Scan with the camera", systemImage: "camera.viewfinder")
+                }
+                .disabled(readingPhoto)
+            }
+            PhotosPicker(selection: $photoItems, maxSelectionCount: 5, matching: .images) {
+                Label("Choose a photo or screenshot", systemImage: "photo.on.rectangle")
+            }
+            .disabled(readingPhoto)
+            Button { pasteImage() } label: {
+                Label("Paste a copied image", systemImage: "photo.on.rectangle.angled")
+            }
+            .disabled(readingPhoto)
+            if readingPhoto {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Reading the photo…").foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("From a photo")
+        } footer: {
+            if let note = photoNote {
+                Text(note)
+            } else {
+                Text("NOOP reads the workout on your iPhone (nothing leaves it) and fills in movements, reps and loads below. Check them, fix what it misread, then save.")
+            }
+        }
+        .onChange(of: photoItems) { _, items in
+            guard !items.isEmpty else { return }
+            Task { @MainActor in
+                var images: [Data] = []
+                for item in items {
+                    if let data = try? await item.loadTransferable(type: Data.self) { images.append(data) }
+                }
+                photoItems = []
+                await readPhotos(images)
+            }
+        }
+    }
+
+    private func scanWithCamera() {
+        Task { @MainActor in
+            let pages = await DocumentScanner.scan()
+            await readPhotos(pages.compactMap { $0.jpegData(compressionQuality: 0.9) })
+        }
+    }
+
+    private func pasteImage() {
+        guard let image = UIPasteboard.general.image, let data = image.jpegData(compressionQuality: 0.9) else {
+            photoNote = String(localized: "There is no image on the clipboard. Copy a screenshot or a photo first.")
+            return
+        }
+        Task { @MainActor in await readPhotos([data]) }
+    }
+
+    /// Read the text of each picture, turn it into the import format and put it in the box (after what is
+    /// already there). A picture with text but no recognisable workout still puts its text in the box, to be
+    /// fixed by hand.
+    @MainActor
+    private func readPhotos(_ images: [Data]) async {
+        guard !images.isEmpty else { return }
+        readingPhoto = true
+        photoNote = nil
+        editorFocused = false
+        let options = WodPhotoText.Options(
+            femaleLoads: UserDefaults.standard.string(forKey: ProfileStore.sexKey) == "female",
+            barePairsInPounds: Locale.current.measurementSystem == .us)
+        var workouts: [String] = []
+        var unread: [String] = []
+        for data in images {
+            guard let lines = try? await WodPhotoOCR.lines(inImageData: data), !lines.isEmpty else { continue }
+            let labelled = WodPhotoText.labelled(from: lines, options: options)
+            if labelled.isEmpty { unread.append(lines.joined(separator: "\n")) } else { workouts.append(labelled) }
+        }
+        readingPhoto = false
+        let found = (workouts.isEmpty ? unread : workouts).joined(separator: "\n---\n")
+        guard !found.isEmpty else {
+            photoNote = String(localized: "No text found in that picture. Try a sharper photo, closer to the board.")
+            return
+        }
+        let current = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        text = current.isEmpty ? found : current + "\n---\n" + found
+        analyze()
+        if workouts.isEmpty {
+            photoNote = String(localized: "No workout recognised: the text NOOP read is in the box below. Fix it or type the WOD.")
         }
     }
 

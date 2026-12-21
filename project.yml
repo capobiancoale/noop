@@ -261,6 +261,8 @@ targets:
         BGTaskSchedulerPermittedIdentifiers:
           - com.noopapp.noop.debugexport
         NSBluetoothAlwaysUsageDescription: "NOOP connects directly to your WHOOP strap over Bluetooth to read heart rate, R-R intervals, battery, and sensor data locally on your iPhone. Nothing leaves your device."
+        # Import WODs → "Scan with the camera" (VisionKit document camera); the picture is read on-device.
+        NSCameraUsageDescription: "NOOP uses the camera only when you scan a workout from a whiteboard or a sheet, to read its text on your iPhone. The photo is not saved or sent anywhere."
         NSLocationWhenInUseUsageDescription: "NOOP records your route during an outdoor workout to show distance, pace, and a map, and keeps recording while the screen is off. The route stays on your device. Nothing leaves it."
         NSHealthShareUsageDescription: "NOOP reads your own Apple Health data on-device to compute recovery, strain, and sleep. Nothing leaves your device."
         NSHealthUpdateUsageDescription: "NOOP writes the metrics it computes from your strap back into Apple Health, on-device and only when you allow it."
