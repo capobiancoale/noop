@@ -129828,22 +129828,22 @@
         }
       }
     },
-    "Import from text": {
+    "Import from a photo or text": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importa da testo"
+            "value": "Importa da foto o testo"
           }
         }
       }
     },
-    "Get the WOD as a photo? Have any AI turn it into text, then paste it here — movements, RX and your loads fill in automatically.": {
+    "Got the WOD as a photo or a screenshot? Import it: NOOP reads the movements, reps and loads on your iPhone. You can also paste or type the text.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ricevi il WOD come foto? Fai convertire la foto in testo da una qualsiasi AI, poi incollalo qui: movimenti, RX e i tuoi carichi si compilano da soli."
+            "value": "Hai il WOD in foto o in uno screenshot? Importalo: NOOP legge esercizi, ripetizioni e carichi sul tuo iPhone. Puoi anche incollare o scrivere il testo."
           }
         }
       }
@@ -129854,6 +129854,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Incolla il testo del WOD"
+          }
+        }
+      }
+    },
+    "From a photo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da una foto"
+          }
+        }
+      }
+    },
+    "Scan with the camera": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona con la fotocamera"
+          }
+        }
+      }
+    },
+    "Choose a photo or screenshot": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una foto o uno screenshot"
+          }
+        }
+      }
+    },
+    "Paste a copied image": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla un'immagine copiata"
+          }
+        }
+      }
+    },
+    "Reading the photo…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettura della foto…"
+          }
+        }
+      }
+    },
+    "NOOP reads the workout on your iPhone (nothing leaves it) and fills in movements, reps and loads below. Check them, fix what it misread, then save.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOOP legge l'allenamento sul tuo iPhone (non esce nulla) e compila qui sotto esercizi, ripetizioni e carichi. Controllali, correggi quello che ha letto male e salva."
+          }
+        }
+      }
+    },
+    "There is no image on the clipboard. Copy a screenshot or a photo first.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c'è nessuna immagine negli appunti. Copia prima uno screenshot o una foto."
+          }
+        }
+      }
+    },
+    "No text found in that picture. Try a sharper photo, closer to the board.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun testo trovato in questa immagine. Prova con una foto più nitida e più vicina alla lavagna."
+          }
+        }
+      }
+    },
+    "No workout recognised: the text NOOP read is in the box below. Fix it or type the WOD.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun allenamento riconosciuto: il testo letto da NOOP è nel riquadro qui sotto. Correggilo o scrivi il WOD."
           }
         }
       }

@@ -19,6 +19,24 @@
         }
       }
     },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NOOP uses the camera only when you scan a workout from a whiteboard or a sheet, to read its text on your iPhone. The photo is not saved or sent anywhere."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP usa la fotocamera solo quando scansioni un allenamento da una lavagna o da un foglio, per leggerne il testo sul tuo iPhone. La foto non viene salvata né inviata."
+          }
+        }
+      }
+    },
     "NSHealthShareUsageDescription" : {
       "comment" : "Privacy - Health Share Usage Description",
       "extractionState" : "extracted_with_value",
